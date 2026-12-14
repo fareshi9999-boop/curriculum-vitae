@@ -45,6 +45,10 @@ pre{font-family:var(--mono);white-space:pre;user-select:none}
 .lk{display:block;padding:10px 8px 14px;color:var(--fg);border-bottom:1px dashed var(--line);font-size:.85rem}
 @media (hover:hover){.lk:hover{background:var(--fg);color:var(--bg)}}
 .lk:focus-visible{background:var(--fg);color:var(--bg);outline:none}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px;margin-bottom:12px}
+.bd{display:flex;flex-direction:column;gap:12px}
+.bp{width:fit-content;max-width:100%;margin:0 auto;font-size:clamp(11px,3.4vw,14px);line-height:1.25;background:rgba(128,128,128,.05);padding:10px;overflow:hidden}
+.bdl{padding:14px 10px;font-size:.6rem;margin:0}
 .q b{font-weight:700}
 .q .d{display:block;color:var(--dim);margin-top:2px;max-width:76ch}
 .q:focus-visible .d{color:var(--bg)}
@@ -123,7 +127,8 @@ footer{padding-bottom:96px}
   <section class="lvl" id="profilo"><h2>LEVEL 1 · PROFILO</h2><p class="note">&gt; approccio e attività. Tocca una voce per aprirla.</p><div data-s="profilo"></div></section>
   <section class="lvl" id="formazione"><h2>LEVEL 2 · FORMAZIONE</h2><p class="note">&gt; dal liceo classico all’ingegneria.</p><div data-s="formazione"></div></section>
   <section class="lvl" id="progetti"><h2>LEVEL 3 · PROGETTI</h2><p class="note">&gt; web, embedded, reti e laboratori.</p><div data-s="progetti"></div></section>
-  <section class="lvl" id="traguardi"><h2>TROPHY ROOM · TRAGUARDI</h2><p class="note">&gt; classifiche e attestati sbloccati.</p><div data-s="traguardi"></div></section>
+  <section class="lvl" id="traguardi"><h2>TROPHY ROOM · TRAGUARDI</h2><p class="note">&gt; classifiche e premi sbloccati.</p><div data-s="traguardi"></div></section>
+  <section class="lvl" id="attestati"><h2>CERTIFICATES · ATTESTATI CLAUDE</h2><p class="note">&gt; badge di completamento corso di Claude Academy, verificabili online.</p><div class="badges" id="badges"></div></section>
   <section class="lvl" id="oltre"><h2>LEVEL 4 · OLTRE IL CODICE</h2><p class="note">&gt; bonus stage: chi hai davanti.</p><div data-s="oltre"></div></section>
   <section class="lvl" id="term"><h2>TERMINALE</h2>
     <div class="term" id="tout" aria-live="polite"></div>
@@ -149,7 +154,6 @@ const D=[
 {s:"progetti",t:"ESP32, M5Stack e Flipper Zero",d:"Assemblaggi senza saldatura e firmware su ESP32-2432S028R, M5Stack Cardputer e Stick S3, Flipper Zero con modulo Wi-Fi, IR, RF e tag NTAG213/215.",g:["ESP32-2432S028R","M5Stack","Flipper Zero","NTAG213/215"],p:["ESP32, incluso il display ESP32-2432S028R","M5Stack (Cardputer, Stick S3) e Flipper Zero con modulo Wi-Fi","Tag NTAG213/NTAG215, moduli RF e trasmettitori IR"]},
 {s:"progetti",t:"Kali, reti e linguaggi",d:"Laboratorio su Kali Linux in VirtualBox, TryHackMe e OverTheWire con nmap, netdiscover, dirb e SSH; sviluppo in C, C++, Java e Python.",g:["Kali Linux","nmap·dirb·SSH","Java Socket","Python"],p:["Strumenti: nmap, netdiscover, dirb, SSH","Java (OOP, Swing, AWT, Socket), C, C++, Python e Kathará","Test su modelli locali GGUF con LM Studio"]},
 {s:"traguardi",t:"2° posto al Tech Quest · Google Developer Group",d:"Secondo classificato al Tech Quest del Google Developer Group.",g:["Google Developer Group","Tech Quest","2° posto"],p:["Competizione tecnica del Google Developer Group","Risultato: secondo posto"]},
-{s:"traguardi",t:"Claude Code 101 · Claude Academy",d:"Badge di completamento del corso Claude Code 101, rilasciato l’11 dicembre 2026.",g:["Claude Academy","Claude Code 101","badge verificabile"],p:["Attestato di completamento corso (Claude Academy)","Rilasciato l’11 dicembre 2026","Verificabile online tramite il link qui sotto"],l:["Verifica l’attestato su Claude Academy","https://academy.claude.com/verify/fee9313d882c4c0c0e328d4de9737d76"]},
 {s:"oltre",t:"Anima nerd e fumetti",d:"Appassionato di fumetti e cultura nerd: immaginario grafico e narrativo, giochi, sfide tecniche e progetti sperimentali.",g:[],p:["Passione per fumetti e racconto visivo","Tecnologia, giochi e progetti fai da te","Occhio all’estetica e ai dettagli narrativi"]},
 {s:"oltre",t:"Letteratura russa: Dostoevskij e Čechov",d:"Lettore assiduo di scrittori russi, con una predilezione per Dostoevskij e Čechov: introspezione, tensione morale, racconto breve.",g:["Dostoevskij","Čechov"],p:["Dostoevskij: profondità psicologica e dilemmi interiori","Čechov: precisione del dettaglio, ironia e racconti","Interesse costante per i classici russi"]},
 {s:"oltre",t:"Orologeria meccanica",d:"Smontaggio, riparazione e allineamento manuale di movimenti e lancette su orologi meccanici e automatici.",g:[],p:["Cura dei componenti minuti e dei rotismi","Allineamento manuale delle lancette e messa a punto","Precisione meccanica che completa il codice"]},
@@ -217,6 +221,16 @@ D.forEach(o=>{const q=mk("button","q");q.type="button";q.setAttribute("aria-expa
  q.append(mk("b","","▸ "+o.t),mk("span","d",o.d));if(o.g.length)q.append(mk("span","tg",o.g.map(x=>"["+x+"]").join(" ")));q.append(m);
  q.onclick=()=>{const v=q.getAttribute("aria-expanded")==="true";q.setAttribute("aria-expanded",!v);q.firstChild.textContent=(v?"▸ ":"▾ ")+o.t;if(!v)bump(50)};
  const H=document.querySelector('[data-s="'+o.s+'"]');H.append(q);if(o.l){const a=mk("a","lk","↗ "+o.l[0]);a.href=o.l[1];a.target="_blank";a.rel="noopener";H.append(a)}});
+const AT=[["Claude Code 101","https://academy.claude.com/verify/fee9313d882c4c0c0e328d4de9737d76","ISSUED 11 DEC 2026"],
+["Claude Code in Action","https://academy.claude.com/verify/fdad6f08ec0f9915b6f2ff2ee3735a58"],
+["Model Context Protocol: Advanced Topics","https://academy.claude.com/verify/501752c053f8b2cdf22efdab4f2ab086"],
+["Deploying Claude Enterprise with Confidence: The Five Decisions That Shape Your Rollout","https://academy.claude.com/verify/1195da40e6957dd3b7dcdd796b1427d6"]];
+const bw=28,ctr=t=>{const l=(bw-t.length)>>1;return" ".repeat(l)+t+" ".repeat(bw-t.length-l)};
+function wrap(t,n){const o=[];let c="";t.split(" ").forEach(w=>{if((c+" "+w).trim().length>n){o.push(c);c=w}else c=(c+" "+w).trim()});if(c)o.push(c);return o}
+AT.forEach(([t,u,d])=>{const L=["+"+"=".repeat(bw)+"+"],row=x=>L.push("|"+ctr(x)+"|");
+ row("COURSE COMPLETION BADGE");row("");row("[ </> ]");row("");wrap(t,24).forEach(row);row("");row("* CLAUDE ACADEMY *");if(d)row(d);L.push("+"+"=".repeat(bw)+"+");
+ const c=mk("div","bd"),p=mk("pre","bp",L.join("\n"));p.setAttribute("role","img");p.setAttribute("aria-label","Badge: "+t);
+ const a=mk("a","cta bdl","VERIFICA L’ATTESTATO ↗");a.href=u;a.target="_blank";a.rel="noopener";c.append(p,a);$("badges").append(c)});
 $("tk").textContent=("*** TEO.EXE *** PRESS START *** NFC · ESP32 · KALI · JAVA · C++ · PYTHON *** ").repeat(8);
 
 /* Punteggio e obiettivi */
@@ -240,7 +254,7 @@ if(R)sub.textContent="> "+roles[0];
 /* Tema, copia, boot */
 $("inv").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light";try{localStorage.setItem("teo-t",r.dataset.theme)}catch(e){}};
 try{const t=localStorage.getItem("teo-t");if(t)document.documentElement.dataset.theme=t}catch(e){}
-function summary(){return["TEO (TEODORO) — CURRICULUM","Roma · Sapienza Università di Roma, 2° anno Ingegneria Informatica e Automatica (A.A. 2026/2027)","Diploma: Liceo Classico Pilo Albertelli","",...D.filter(o=>o.s==="progetti").map(o=>"- "+o.t+": "+o.d),"","Traguardi: 2° posto al Tech Quest del Google Developer Group; badge Claude Code 101 (Claude Academy, 11 dicembre 2026) — verifica: https://academy.claude.com/verify/fee9313d882c4c0c0e328d4de9737d76","Servizi: siti web, menu digitali, QR e card NFC per attività locali, senza Partita IVA.","Oltre il codice: fumetti e cultura nerd, letteratura russa (Dostoevskij e Čechov), orologeria meccanica."].join("\n")}
+function summary(){return["TEO (TEODORO) — CURRICULUM","Roma · Sapienza Università di Roma, 2° anno Ingegneria Informatica e Automatica (A.A. 2026/2027)","Diploma: Liceo Classico Pilo Albertelli","",...D.filter(o=>o.s==="progetti").map(o=>"- "+o.t+": "+o.d),"","Traguardi: 2° posto al Tech Quest del Google Developer Group.","Attestati Claude Academy: Claude Code 101; Claude Code in Action; Model Context Protocol: Advanced Topics; Deploying Claude Enterprise with Confidence.","Servizi: siti web, menu digitali, QR e card NFC per attività locali, senza Partita IVA.","Oltre il codice: fumetti e cultura nerd, letteratura russa (Dostoevskij e Čechov), orologeria meccanica."].join("\n")}
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(summary());say("RIEPILOGO COPIATO")}catch(e){say("COPIA NON DISPONIBILE")}};
 const boot=$("boot"),BL=["TEO-OS BIOS v2.6.2027","CPU: INGEGNERIA-INFORMATICA ........ OK","RAM: CURIOSITÀ 100% ............... OK","MOUNT /dev/hardware (solderless) .. OK","MOUNT /dev/reti (kali, nmap, ssh) . OK","MOUNT /dev/lettere (russo) ........ OK","MOUNT /dev/orologi (meccanica) .... OK","","ACCESSO CONCESSO. BENVENUTO.","[ tocca per saltare ]"];
 let bi=0,bd=false;function endBoot(){if(bd)return;bd=true;boot.classList.add("off")}
@@ -254,7 +268,7 @@ const lst=s=>D.filter(o=>o.s===s).forEach(o=>pr("• "+o.t+" — "+o.d));
 const CMD={
 help:()=>pr("comandi: about · edu · projects · awards · skills · hobbies · services · contact · matrix · invert · clear · sudo"),
 about:()=>pr("Teo (Teodoro), Roma. Studente del 2° anno di Ingegneria Informatica e Automatica (A.A. 2026/2027): web, hardware senza saldature, reti."),
-whoami:()=>CMD.about(),edu:()=>lst("formazione"),projects:()=>lst("progetti"),hobbies:()=>lst("oltre"),awards:()=>{lst("traguardi");pr("verifica: https://academy.claude.com/verify/fee9313d882c4c0c0e328d4de9737d76")},services:()=>lst("profilo"),
+whoami:()=>CMD.about(),edu:()=>lst("formazione"),projects:()=>lst("progetti"),hobbies:()=>lst("oltre"),awards:()=>{lst("traguardi");AT.forEach(a=>pr("• Attestato: "+a[0]+" — verifica: "+a[1]))},services:()=>lst("profilo"),
 skills:()=>pr("C/C++ · Java (OOP, Swing, AWT, Socket) · Python · HTML5/CSS3/JS · ESP32 · M5Stack · Flipper Zero · Kali Linux · nmap · netdiscover · dirb · SSH · Kathará · LM Studio/GGUF"),
 contact:()=>pr("Usa il pulsante CONTATTI qui sotto per scrivermi su WhatsApp."),
 matrix:()=>{setRain(!rainOn);pr(rainOn?"matrix: ON":"matrix: OFF")},invert:()=>$("inv").click(),
