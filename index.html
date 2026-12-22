@@ -212,8 +212,7 @@ function rain(){if(!rainOn)return;const w=rc.width=innerWidth,h=rc.height=innerH
  cols.forEach((y,i)=>{for(let k=0;k<14;k++){rx.globalAlpha=1-k/14;rx.fillText(String.fromCharCode(0x30A0+Math.random()*60),i*fs,(y-k)*fs)}cols[i]=y>h/fs+14&&Math.random()>.97?0:y+.5});rx.globalAlpha=1}
 function setRain(v){rainOn=v;rc.classList.toggle("on",v);if(!v)rx.clearRect(0,0,rc.width,rc.height)}
 
-(function loop(){if(!R){A+=.015+scrollY*.00001;B+=.013+mx}donut();rain();requestAnimationFrame(loop)})();
-if(R)donut();
+(function loop(){A+=(R?.008:.015)+scrollY*.00001;B+=.013+mx;donut();rain();requestAnimationFrame(loop)})();
 
 /* Livelli */
 D.forEach(o=>{const q=mk("button","q");q.type="button";q.setAttribute("aria-expanded","false");
